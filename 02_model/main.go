@@ -1,5 +1,6 @@
 // Demo 2 (AFTER Slide 5 — Embeddings & The Model):
-// Loads the local model and passes our tokenized prompt through its layers.
+// Loads the local model, passes our tokenized prompt through its layers,
+// and shows a peek at the raw numerical scores the model outputs.
 package main
 
 import (
@@ -25,18 +26,40 @@ func main() {
 	defer model.Close()
 
 	fmt.Printf("Model loaded in %v\n", time.Since(start).Round(time.Millisecond))
-	fmt.Printf("  Vocabulary size : %d tokens\n", model.VocabSize())
-	fmt.Printf("  Model layers    : %d layers\n\n", model.Layers())
-
 	prompt := llm.ReadPrompt(*promptFlag)
 
-	// Turn text into token IDs, then pass them through the model.
+	// 1. Convert text into token IDs.
 	tokens := model.Tokenize(prompt, true)
-	fmt.Printf("Passing %d tokens through the model...\n", len(tokens))
 
+	// 2. Pass tokens through the model's weights & attention layers.
 	fwdStart := time.Now()
 	if err := model.Forward(tokens); err != nil {
 		log.Fatal(err)
 	}
-	fmt.Printf("Forward pass done in %v — ready to read final layer scores!\n", time.Since(fwdStart).Round(time.Millisecond))
+	fwdTime := time.Since(fwdStart).Round(time.Millisecond)
+
+	// 3. Peek at the raw output from the final layer (1 score per word in vocab).
+	logits, err := model.GetLogits()
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	// Print a clean visual summary of what just happened inside the model.
+	fmt.Println()
+	fmt.Printf("  Input tokens : %v  (%d tokens)\n", tokens, len(tokens))
+	fmt.Println("       │")
+	fmt.Println("       ▼")
+	fmt.Println("  ┌──────────────────────────────────────────────────────────┐")
+	fmt.Printf("  │  THE MODEL  (%2d layers • %-6d vocab tokens)            │\n", model.Layers(), model.VocabSize())
+	fmt.Println("  │  Embeddings → Attention connects tokens → Final Layer    │")
+	fmt.Println("  └──────────────────────────────────────────────────────────┘")
+	fmt.Printf("       │  (forward pass: %v)\n", fwdTime)
+	fmt.Println("       ▼")
+	fmt.Printf("  Raw Output   : []float32 with %d scores (1 per vocab word)\n", len(logits))
+	fmt.Printf("  First 6 raw  : [%.2f, %.2f, %.2f, %.2f, %.2f, %.2f, ...]\n\n",
+		logits[0], logits[1], logits[2], logits[3], logits[4], logits[5])
+
+	// Also show the single highest-scoring raw logit as a teaser for Demo 3.
+	bestID := llm.Sample(logits, 0.0, 1.0)
+	fmt.Printf("  Highest raw score : %.2f  ->  token %d (%q)\n", logits[bestID], bestID, model.Piece(bestID))
 }
