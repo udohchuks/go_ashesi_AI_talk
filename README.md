@@ -9,11 +9,11 @@ Built in pure Go using [`yzma`](https://github.com/hybridgroup/yzma) (no CGO / n
 
 | Stage | Binary (Windows) | Source | What It Shows |
 | --- | --- | --- | --- |
-| **0. Before breakdown (Slide 2)** | `.\bin\00_demo_before.exe` | `00_demo_before/main.go` | Runs the local model and streams text live |
+| **0. Before breakdown (Slide 2)** | `.\bin\00_demo_before.exe` | `00_demo_before/main.go` | Runs the local model in chat mode (`--chat=true`) and streams replies live |
 | **1. Tokenization (After Slide 4)** | `.\bin\01_tokenize.exe` | `01_tokenize/main.go` | Splits your prompt into integer token IDs + `" Go"` vs `"Go"` |
-| **2. Embeddings & Model (After Slide 5)** | `.\bin\02_model.exe` | `02_model/main.go` | Loads the model, prints vocab/layers, runs `Forward(tokens)` |
-| **3. Final Layer Scores (After Slide 6)** | `.\bin\03_logits.exe` | `03_logits/main.go` | Freezes before token #1, applies `Softmax` in Go, prints Top-5 bars |
-| **4. Sampling & Loop (After Slide 7)** | `.\bin\04_generate_loop.exe` | `04_generate_loop/main.go` | Explicit Go `for`-loop comparing `--temp=0.0` vs `--temp=1.2` |
+| **2. Embeddings & Model (After Slide 5)** | `.\bin\02_model.exe` | `02_model/main.go` | Loads the model, prints a visual diagram, and shows raw logits with their token IDs |
+| **3. Final Layer Scores (After Slide 6)** | `.\bin\03_logits.exe` | `03_logits/main.go` | Freezes before token #1, applies `Softmax` in Go, prints Top-5 probability bars |
+| **4. Sampling & Loop (After Slide 7)** | `.\bin\04_generate_loop.exe` | `04_generate_loop/main.go` | Explicit Go `for`-loop comparing `--temp=0.0` vs `--temp=1.2` (`--chat=true` by default) |
 | **Shared Package** | — | `pkg/llm/` | Thin `llama.cpp` wrapper (`model.go`), pure-Go `Softmax`/`Sample` (`math.go`), terminal prompt (`prompt.go`) |
 
 ---
@@ -52,14 +52,16 @@ curl.exe -L -o .\models\Qwen3-0.6B-Q4_K_M.gguf "https://huggingface.co/unsloth/Q
 
 ### 5. Run any stage and type your prompt live
 Press **Enter** on a blank line to use the default prompt `"In Go, concurrency is not"`.
+`00_demo_before` and `04_generate_loop` run in **chat mode** by default (pass `--chat=false` for raw sentence completion).
 
 ```powershell
-.\bin\00_demo_before.exe                # Slide 2 — full local stream
-.\bin\01_tokenize.exe                   # After Slide 4 — Token IDs
-.\bin\02_model.exe                      # After Slide 5 — Model forward pass
-.\bin\03_logits.exe                     # After Slide 6 — Top-5 Softmax scores
-.\bin\04_generate_loop.exe --temp=0.0   # After Slide 7 — Greedy (identical every run)
-.\bin\04_generate_loop.exe --temp=1.2   # After Slide 7 — Creative (weighted dice roll)
+.\bin\00_demo_before.exe                           # Slide 2 — chat mode stream
+.\bin\01_tokenize.exe                              # After Slide 4 — Token IDs
+.\bin\02_model.exe                                 # After Slide 5 — Model diagram & raw logits
+.\bin\03_logits.exe                                # After Slide 6 — Top-5 Softmax scores
+.\bin\04_generate_loop.exe --temp=0.0              # After Slide 7 — Greedy (identical every run)
+.\bin\04_generate_loop.exe --temp=1.2              # After Slide 7 — Creative (weighted dice roll)
+.\bin\04_generate_loop.exe --chat=false --temp=0.0 # Optional: raw sentence completion mode
 ```
 
 ---
