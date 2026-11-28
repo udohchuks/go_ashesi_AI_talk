@@ -55,11 +55,22 @@ func main() {
 	fmt.Println("  └──────────────────────────────────────────────────────────┘")
 	fmt.Printf("       │  (forward pass: %v)\n", fwdTime)
 	fmt.Println("       ▼")
-	fmt.Printf("  Raw Output   : []float32 with %d scores (1 per vocab word)\n", len(logits))
-	fmt.Printf("  First 6 raw  : [%.2f, %.2f, %.2f, %.2f, %.2f, %.2f, ...]\n\n",
-		logits[0], logits[1], logits[2], logits[3], logits[4], logits[5])
+	fmt.Printf("  Raw Output   : []float32 with %d scores (1 per vocab word)\n\n", len(logits))
 
-	// Also show the single highest-scoring raw logit as a teaser for Demo 3.
-	bestID := llm.Sample(logits, 0.0, 1.0)
-	fmt.Printf("  Highest raw score : %.2f  ->  token %d (%q)\n", logits[bestID], bestID, model.Piece(bestID))
+	// Show the first 5 slots of the raw logits slice alongside their vocab token.
+	fmt.Println("  Sample raw scores (by vocab index):")
+	for i := 0; i < 5 && i < len(logits); i++ {
+		id := llm.Token(i)
+		fmt.Printf("    token %-6d %-12q -> raw logit %6.2f\n", id, model.Piece(id), logits[i])
+	}
+
+	// Show the Top 5 highest raw logits (before Softmax converts them to % in Demo 3).
+	rawScores := make([]float64, len(logits))
+	for i, v := range logits {
+		rawScores[i] = float64(v)
+	}
+	fmt.Println("\n  Top 5 raw logits (before Softmax):")
+	for rank, c := range llm.TopK(rawScores, 5) {
+		fmt.Printf("    #%-2d token %-6d %-14q -> raw logit %6.2f\n", rank+1, c.ID, model.Piece(c.ID), c.Prob)
+	}
 }
