@@ -22,7 +22,13 @@ Built in pure Go using [`yzma`](https://github.com/hybridgroup/yzma) (no CGO / n
 
 No Go installation required if you use the pre-built Windows binaries in `bin\`.
 
-### 1. Download `llama.dll` into `.\lib\`
+### 1. Clone the repository
+```powershell
+git clone https://github.com/udohchuks/go_ashesi_AI_talk.git
+cd go_ashesi_AI_talk
+```
+
+### 2. Download `llama.dll` into `.\lib\`
 ```powershell
 $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/ggml-org/llama.cpp/releases/tags/b12823" -Headers @{"User-Agent"="PowerShell"}
 $asset = $rel.assets | Where-Object { $_.name -match "bin-win-cpu-x64\.zip$" } | Select-Object -First 1
@@ -32,19 +38,19 @@ Expand-Archive -Path llama-win.zip -DestinationPath .\lib -Force
 Remove-Item llama-win.zip
 ```
 
-### 2. Download the small local model (`Qwen3-0.6B-Q4_K_M.gguf`, ~397 MB) into `.\models\`
+### 3. Download the small local model (`Qwen3-0.6B-Q4_K_M.gguf`, ~397 MB) into `.\models\`
 ```powershell
 mkdir models -Force | Out-Null
 curl.exe -L -o .\models\Qwen3-0.6B-Q4_K_M.gguf "https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q4_K_M.gguf"
 ```
 
-### 3. Load the terminal environment once
+### 4. Load the terminal environment once
 ```powershell
 . .\env.ps1
 ```
 *(Notice the dot + space before `.\env.ps1`!)*
 
-### 4. Run any stage and type your prompt live
+### 5. Run any stage and type your prompt live
 Press **Enter** on a blank line to use the default prompt `"In Go, concurrency is not"`.
 
 ```powershell
