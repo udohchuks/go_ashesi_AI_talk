@@ -1,0 +1,8 @@
+# Ignore large downloaded model weights and native libraries
+*.gguf
+*.dll
+*.so
+*.dylib
+*.zip
+models/
+lib/
