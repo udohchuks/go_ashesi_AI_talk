@@ -71,6 +71,13 @@ func (m *Model) Tokenize(text string, addBOS bool) []Token {
 	return llama.Tokenize(m.vocab, text, addBOS, false)
 }
 
+// TokenizeChat wraps a user prompt in Qwen3's chat format and parses special control tokens
+// so the model replies as an assistant instead of continuing the prompt text.
+func (m *Model) TokenizeChat(prompt string) []Token {
+	formatted := "<|im_start|>user\n" + prompt + "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+	return llama.Tokenize(m.vocab, formatted, false, true)
+}
+
 // Piece converts one token ID back into its text fragment.
 func (m *Model) Piece(id Token) string {
 	buf := make([]byte, 64)

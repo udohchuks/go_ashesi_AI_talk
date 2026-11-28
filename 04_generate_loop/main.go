@@ -15,10 +15,11 @@ import (
 func main() {
 	modelPath := flag.String("model", os.Getenv("LLM_MODEL"), "path to local .gguf model")
 	promptFlag := flag.String("prompt", "", "optional prompt (leave empty to type in terminal)")
+	chatMode := flag.Bool("chat", true, "wrap prompt in chat format so the model replies like ChatGPT")
 	temp := flag.Float64("temp", 0.0, "sampling temperature (0.0 = greedy, 1.2 = creative)")
 	topP := flag.Float64("top-p", 0.9, "nucleus sampling threshold")
-	maxTokens := flag.Int("max-tokens", 30, "maximum tokens to generate")
-	slowMo := flag.Duration("slow-mo", 150*time.Millisecond, "pause between tokens so the audience can watch")
+	maxTokens := flag.Int("max-tokens", 80, "maximum tokens to generate")
+	slowMo := flag.Duration("slow-mo", 100*time.Millisecond, "pause between tokens so the audience can watch")
 	flag.Parse()
 
 	model, err := llm.LoadModel(*modelPath)
@@ -30,13 +31,20 @@ func main() {
 	prompt := llm.ReadPrompt(*promptFlag)
 
 	// 1. Tokenize prompt and run it through the model once.
-	tokens := model.Tokenize(prompt, true)
+	var tokens []llm.Token
+	if *chatMode {
+		tokens = model.TokenizeChat(prompt)
+	} else {
+		tokens = model.Tokenize(prompt, true)
+	}
 	if err := model.Forward(tokens); err != nil {
 		log.Fatal(err)
 	}
 
 	fmt.Printf("\n[temp=%.1f, top_p=%.1f]\n", *temp, *topP)
-	fmt.Print(prompt)
+	if !*chatMode {
+		fmt.Print(prompt)
+	}
 
 	// 2. The Token Loop: score -> sample -> print -> feed back in -> repeat.
 	for i := 0; i < *maxTokens; i++ {
